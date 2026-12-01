@@ -230,7 +230,8 @@ function build(wid,prev){
  const unplaced=[];
  for(const t of openTasks(wid)){let rem=Math.round((+t.hours||1)*60);const pref=(t.days&&t.days.length)?t.days.map(x=>x-1):[0,1,2,3,4,5,6];
   let last=6;if(t.due){const dd=diff(wid,t.due);if(dd>=0&&dd<7)last=dd}
-  for(const d of pref.filter(d=>d<=last).sort((a,b)=>a-b)){if(rem<=0)break;if(items.some(i=>i.taskId===t.id&&i.day===d))continue;const blk=Math.min(rem,90);
+  let cand=pref.filter(d=>d<=last);if(!cand.length)cand=pref;/* no preferred day before the due date: still place it, on its preferred days */
+  for(const d of cand.sort((a,b)=>a-b)){if(rem<=0)break;if(items.some(i=>i.taskId===t.id&&i.day===d))continue;const blk=Math.min(rem,90);
    const w=freeOn(d).find(w=>w[1]-w[0]>=Math.min(blk,30));if(!w)continue;const m=Math.min(blk,w[1]-w[0]);
    const it={key:"t:"+t.id+":"+d,kind:"task",day:d,start:toT(w[0]),mins:m,title:t.title,taskId:t.id};if(hidden.includes(it.key)||taken.has(it.key))continue;items.push(it);rem-=m}
   if(rem>0)unplaced.push({id:t.id,left:rem})}
